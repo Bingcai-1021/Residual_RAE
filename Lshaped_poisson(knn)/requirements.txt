@@ -1,0 +1,13 @@
+# homogeneous Poisson(knn).ipynb
+# Target environment: Python 3.11 and an NVIDIA GPU with CUDA support.
+# Run the notebook alongside Lpoission_more.mat.
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+torch==2.11.0+cu130
+numpy==1.26.4
+scipy==1.16.3
+matplotlib==3.10.7
+pyDOE==0.3.8
+# The notebook imports display from IPython.core.display.
+ipython==8.37.0
+ipykernel==6.29.5
