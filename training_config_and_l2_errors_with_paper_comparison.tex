@@ -1,0 +1,478 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+
+\begin{document}
+
+\begin{table}[!htbp]
+    \centering
+    \caption{十个算例的相对 $L^2$ 误差（单次训练结果）}
+    \label{tab:relative-l2-errors}
+    \begin{tabularx}{\linewidth}{@{}X r@{}}
+        \toprule
+        算例 & 相对 $L^2$ 误差 \\
+        \midrule
+        二维 Helmholtz 方程 & $1.340971\times10^{-3}$ \\
+        L 形区域上的二维 Poisson 方程 & $3.377988\times10^{-3}$ \\
+        一维波动方程 & $2.096596\times10^{-2}$ \\
+        一维对流方程 & $3.035374\times10^{-2}$ \\
+        一维反应方程 & $2.048651\times10^{-2}$ \\
+        一维反应--扩散方程 & $1.470719\times10^{-4}$ \\
+        一维对流--扩散方程 & $6.548331\times10^{-4}$ \\
+        一维 Burgers 方程 & $4.842\times10^{-4}$ \\
+        一维 Allen--Cahn 方程 & 待评估 \\
+        五维 Allen--Cahn 方程（$t=1$，全单位球） & $5.687494\times10^{-2}$ \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{二维 Helmholtz 方程的训练配置}
+    \label{tab:helmholtz-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 波数 $k$ 与参考解参数 $(a_1,a_2)$ & $1$，$(1,4)$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $4$ 层，每层 $50$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，Xavier 正态初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $500$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $128$（每条边 $32$ 个） \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}})$ & $(1,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{bc}})$ & $(10,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $20{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        L-BFGS & 外层优化轮数与学习率 & $1{,}000$ 轮，$0.1$ \\
+               & 每轮最大内部迭代次数 & $100$ \\
+               & 梯度容差与变化容差 & $10^{-5}$、$10^{-9}$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{L 形区域上二维 Poisson 方程的训练配置}
+    \label{tab:lshaped-poisson-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        网络 & 隐藏层数与每层神经元数 & $6$ 层，每层 $128$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，PyTorch 线性层默认初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $1{,}000$ 轮 \\
+             & 内部候选点数 & $10{,}000$ \\
+             & 筛选后内部残差点数 $N_r$ & 约 $7{,}500$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $1{,}024$（每段 $128$ 个） \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}})$ & $(1,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{bc}})$ & $(50,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $20{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}500$ 轮乘以 $0.7$ \\
+        \addlinespace
+        L-BFGS & 外层优化轮数与学习率 & $1{,}000$ 轮，$0.3$ \\
+               & 每轮最大内部迭代次数 & $100$ \\
+               & 梯度容差与变化容差 & $10^{-5}$、$10^{-9}$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维波动方程的训练配置}
+    \label{tab:wave-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l p{0.34\linewidth} X@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        \addlinespace
+        网络 & 傅里叶特征结构 & ST-MFF，两条时间分支和一条空间分支 \\
+             & 每条分支的傅里叶特征 & $64$ 个固定随机频率，生成 $128$ 维正弦与余弦特征 \\
+             & 时间尺度 $(\sigma_{t,1},\sigma_{t,2})$ 与空间尺度 $\sigma_x$
+             & $(1,10)$，$4$ \\
+             & 共享 MLP 的隐藏层数与宽度 & $5$ 层，每层 $128$ 个 \\
+             & 时空特征融合 & 分支输出逐元素相乘，拼接后线性输出 \\
+             & 激活函数与参数初始化 & $\tanh$，Xavier 正态初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $10{,}000$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $128$（每端 $64$ 个） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,1{,}000,10{,}000)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{ic}})$ & $(50,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+             & 首批采样和重采样后的点权重初值 & $0$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $90{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维对流方程的训练配置}
+    \label{tab:convection-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 对流系数 $\beta$ & $70$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $4$ 层，每层 $50$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，PyTorch 线性层默认初始化 \\
+             & 随机种子 & 未显式设置 \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $5{,}000$ 轮 \\
+             & 内部残差点数 $N_r$ & $10{,}000$ \\
+             & 周期边界采样数 & $256$ 对（共 $512$ 个端点） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,100,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{ic}})$ & $(50,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $100{,}000$ 轮，$5\times10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $5{,}000$ 轮乘以 $0.9$ \\
+        L-BFGS & 优化阶段 & 未执行 \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维反应方程的训练配置}
+    \label{tab:reaction-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 反应系数 $\rho$ & $10$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $4$ 层，每层 $50$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，Xavier 正态初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $5{,}000$ \\
+             & 周期边界采样数 & $256$ 对（共 $512$ 个端点） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,1,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{ic}})$ & $(100,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $50{,}000$ 轮，$5\times10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维反应--扩散方程的训练配置}
+    \label{tab:reaction-diffusion-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 反应系数 $\rho$ 与扩散系数 $\nu$ & $5$，$6$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $4$ 层，每层 $50$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，Xavier 正态初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $5{,}000$ \\
+             & 周期边界采样数 & $256$ 对（共 $512$ 个端点） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,1,100)$ \\
+             & 周期边界匹配项 & 函数值 $u$ 与空间导数 $u_x$ \\
+             & 近邻数 $(k_r,k_{\mathrm{ic}})$ & $(100,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $50{,}000$ 轮，$5\times10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维对流--扩散方程的训练配置}
+    \label{tab:advection-diffusion-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 对流速度 $v$ 与扩散系数 $\kappa$ & $1$，$0.1/\pi$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $6$ 层，每层 $128$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，PyTorch 线性层默认初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $5{,}000$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $256$（每端 $128$ 个） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,100,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{ic}})$ & $(100,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $50{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维 Burgers 方程的训练配置}
+    \label{tab:burgers-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 黏性系数 $\nu$ & $0.01/\pi$ \\
+        \addlinespace
+        网络 & 隐藏层数与每层神经元数 & $8$ 层，每层 $20$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，PyTorch 线性层默认初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法 & LHS \\
+             & 内部残差点数 $N_r$ & $10{,}000$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $400$（每端 $200$ 个） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $100$ \\
+             & 重采样间隔 & Adam 每 $5{,}000$ 轮，L-BFGS 每 $50$ 轮 \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,100,100)$ \\
+             & 内部残差点近邻数 $k_r$ & $50$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $10{,}000$ 轮，$5\times10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.7$ \\
+        \addlinespace
+        L-BFGS & 外层优化轮数与学习率 & $1{,}000$ 轮，$0.3$ \\
+               & 每轮最大内部迭代次数 & $100$ \\
+               & 梯度容差与变化容差 & $10^{-9}$、$10^{-13}$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & Adam 每 $100$ 轮，L-BFGS 每轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{一维 Allen--Cahn 方程的训练配置}
+    \label{tab:allen-cahn-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l p{0.34\linewidth} X@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 扩散系数与反应项系数 & $10^{-4}$，$4$ \\
+        \addlinespace
+        网络 & 傅里叶特征结构 & ST-MFF，一条时间分支和两条空间分支 \\
+             & 每条分支的傅里叶特征 & $64$ 个固定随机频率，生成 $128$ 维正弦与余弦特征 \\
+             & 时间尺度 $\sigma_t$ 与空间尺度 $(\sigma_{x,1},\sigma_{x,2})$
+             & $1$，$(1,12)$ \\
+             & 共享 MLP 的隐藏层数与宽度 & $4$ 层，每层 $128$ 个 \\
+             & 时空特征融合 & 分支输出逐元素相乘，拼接后线性输出 \\
+             & 激活函数与参数初始化 & $\tanh$，PyTorch 线性层默认初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $10{,}000$ \\
+             & 周期边界采样数 & $256$ 对（共 $512$ 个端点） \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $512$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,1,200)$ \\
+             & 周期边界匹配项 & 函数值 $u$ 与空间导数 $u_x$ \\
+             & 内部残差点近邻数 $k_r$ & $100$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $50{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        L-BFGS & 外层优化轮数与学习率 & $1{,}000$ 轮，$0.3$ \\
+               & 每轮最大内部迭代次数 & $1$ \\
+               & 梯度容差与变化容差 & $10^{-5}$、$10^{-9}$ \\
+               & 重采样后的优化器状态 & 清空历史状态 \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{高维 Allen--Cahn 方程的训练配置（五维算例）}
+    \label{tab:high-dimensional-allen-cahn-hyperparameters}
+    \begin{tabularx}{\linewidth}{@{}l X l@{}}
+        \toprule
+        类别 & 参数 & 设置 \\
+        \midrule
+        方程 & 空间维数 $d$ & $5$ \\
+        \addlinespace
+        网络 & 输入维数 & $6$（$1$ 个时间变量和 $5$ 个空间变量） \\
+             & 隐藏层数与每层神经元数 & $3$ 层，每层 $100$ 个 \\
+             & 激活函数与参数初始化 & $\tanh$，Xavier 正态初始化 \\
+             & 随机种子 & $1234$ \\
+        \addlinespace
+        采样 & 采样方法与重采样间隔 & LHS 后映射至单位球或球面，每 $100$ 轮 \\
+             & 内部残差点数 $N_r$ & $4{,}000$ \\
+             & 边界点总数 $N_{\mathrm{bc}}$ & $4{,}000$ \\
+             & 初始点数 $N_{\mathrm{ic}}$ & $100$ \\
+        \addlinespace
+        损失 & 损失系数 $(\gamma_r,\gamma_{\mathrm{bc}},\gamma_{\mathrm{ic}})$
+             & $(1,100,100)$ \\
+             & 近邻数 $(k_r,k_{\mathrm{bc}},k_{\mathrm{ic}})$ & $(50,40,10)$ \\
+             & 当前与历史点权重的混合系数 & $(0.2,0.8)$ \\
+        \addlinespace
+        Adam & 优化轮数与初始学习率 & $40{,}000$ 轮，$10^{-3}$ \\
+             & 动量参数 $(\beta_1,\beta_2)$ & $(0.9,0.999)$ \\
+             & 学习率衰减间隔与系数 & 每 $2{,}000$ 轮乘以 $0.9$ \\
+        \addlinespace
+        模型保存 & 损失评估与检查点保存间隔 & 每 $100$ 轮 \\
+        \bottomrule
+    \end{tabularx}
+\end{table}
+
+\clearpage
+\begingroup
+\small
+\setlength{\LTleft}{0pt}
+\setlength{\LTright}{0pt}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.18}
+
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.18\textwidth}
+                     >{\raggedright\arraybackslash}p{0.35\textwidth}
+                     >{\raggedright\arraybackslash}p{\dimexpr0.47\textwidth-4\tabcolsep\relax}@{}}
+    \caption{十个算例的训练配置与论文 Residuals-RAE 设置对比}
+    \label{tab:paper-config-comparison}\\
+    \toprule
+    算例与论文位置 & 论文设置 & 当前实现 \\
+    \midrule
+    \endfirsthead
+
+    \multicolumn{3}{@{}l}{表~\thetable\ （续）}\\
+    \toprule
+    算例与论文位置 & 论文设置 & 当前实现 \\
+    \midrule
+    \endhead
+
+    \midrule
+    \multicolumn{3}{r@{}}{续下页}\\
+    \endfoot
+
+    \bottomrule
+    \endlastfoot
+
+    二维 Helmholtz\newline 第 4.2.1 节
+    & L-BFGS $10{,}000$ 轮。
+    & L-BFGS 外层调用 $1{,}000$ 轮，每次最多 $100$ 次内部迭代。Adam 同为 $20{,}000$ 轮，网络宽深、采样点数和近邻数相同。\\
+    \addlinespace
+
+    L 形区域 Poisson\newline 第 4.2.2 节
+    & $4$ 层、每层 $50$ 个神经元，Xavier 正态初始化。$N_r=10{,}000$，$N_{\mathrm{bc}}=128$，$k_r=200$。L-BFGS $10{,}000$ 轮。按通用设置每 $100$ 轮重采样，Adam 学习率每 $2{,}000$ 轮乘 $0.9$。
+    & $6$ 层、每层 $128$ 个神经元，PyTorch 线性层默认初始化。$10{,}000$ 个候选点筛选后剩约 $7{,}500$ 个域内点，边界共 $1{,}024$ 个点，$k_r=50$。L-BFGS 外层调用 $1{,}000$ 轮。每 $1{,}000$ 轮重采样，Adam 学习率每 $2{,}500$ 轮乘 $0.7$。\\
+    \addlinespace
+
+    一维波动\newline 第 4.3.1 节
+    & 普通 FCNN，$5$ 层、每层 $128$ 个神经元。Adam $50{,}000$ 轮，$\gamma_{\mathrm{bc}}=100$。
+    & ST-MFF 傅里叶网络，共享 MLP 仍为 $5$ 层、每层 $128$ 个神经元。累计 Adam $90{,}000$ 轮，$\gamma_{\mathrm{bc}}=1{,}000$。采样点数和近邻数相同。\\
+    \addlinespace
+
+    一维对流\newline 第 4.3.2 节，$\beta=70$
+    & $N_r=1{,}000$，$N_{\mathrm{bc}}=128$，$k_r=20$。Xavier 正态初始化。按通用设置每 $100$ 轮重采样，Adam 学习率每 $2{,}000$ 轮乘 $0.9$。
+    & $N_r=10{,}000$，周期边界 $256$ 对（共 $512$ 个端点），$k_r=50$。PyTorch 线性层默认初始化。每 $5{,}000$ 轮重采样，Adam 学习率每 $5{,}000$ 轮乘 $0.9$。Adam 同为 $100{,}000$ 轮。\\
+    \addlinespace
+
+    一维反应\newline 第 4.3.3 节
+    & 按正文符号列为 $N_{\mathrm{bc}}=256$、$N_{\mathrm{ic}}=512$。该段随后列举条件的顺序与符号顺序有出入，边界未说明按点还是按对计数。
+    & 周期边界按 $256$ 对采样（共 $512$ 个端点），初始点 $512$ 个。网络宽深、域内点数、损失系数、近邻数及 Adam $50{,}000$ 轮与论文给出的设置一致。\\
+    \addlinespace
+
+    一维反应--扩散\newline 第 4.3.4 节
+    & 沿用反应方程的训练超参数，规定周期边界。该节未展开边界损失的具体写法。
+    & 周期边界按 $256$ 对采样（共 $512$ 个端点）。边界损失同时匹配两端函数值 $u$ 和空间导数 $u_x$。$\rho=5$、$\nu=6$，对应论文表 5 的一组参数。\\
+    \addlinespace
+
+    一维对流--扩散\newline 第 4.3.5 节
+    & 按第 4.1 节通用设置，采用 Xavier 正态初始化。
+    & 采用 PyTorch 线性层默认初始化。网络宽深、采样点数、损失系数、近邻数及 Adam $50{,}000$ 轮相同。\\
+    \addlinespace
+
+    一维 Burgers\newline 第 4.3.6 节
+    & 齐次 Dirichlet 边界 $u(t,-1)=u(t,1)=0$，$N_{\mathrm{bc}}=200$。域内和初始点均使用 RAE 权重，$(k_r,k_{\mathrm{ic}})=(50,10)$。Xavier 正态初始化，通用动态采样间隔为 $100$ 轮。
+    & 边界损失匹配两端函数值，边界每端 $200$ 个点，共 $400$ 个。RAE 只加权域内残差，$k_r=50$。PyTorch 线性层默认初始化。Adam 每 $5{,}000$ 轮重采样，L-BFGS 每 $50$ 轮重采样。\\
+    \addlinespace
+
+    一维 Allen--Cahn\newline 第 4.3.7 节
+    & 普通 FCNN，$4$ 层、每层 $128$ 个神经元。Adam $5{,}000$ 轮，L-BFGS $1{,}000$ 轮，$\gamma_{\mathrm{ic}}=100$，$N_{\mathrm{bc}}=256$。Xavier 正态初始化。
+    & ST-MFF 傅里叶网络，共享 MLP 为 $4$ 层、每层 $128$ 个神经元。Adam $50{,}000$ 轮，L-BFGS $1{,}000$ 轮。$\gamma_{\mathrm{ic}}=200$，周期边界 $256$ 对（共 $512$ 个端点）。PyTorch 线性层默认初始化。\\
+    \addlinespace
+
+    五维 Allen--Cahn\newline 第 4.3.8 节
+    & Adam $10{,}000$ 轮，$N_r=2{,}000$，$N_{\mathrm{bc}}=1{,}000$，$k_{\mathrm{bc}}=20$。
+    & Adam $40{,}000$ 轮，$N_r=4{,}000$，$N_{\mathrm{bc}}=4{,}000$，$k_{\mathrm{bc}}=40$。网络宽深、初始点数及其余近邻数相同。\\
+\end{longtable}
+\endgroup
+
+\noindent\footnotesize
+\textit{比较口径。}
+通用设置取论文第 4.1--4.1.1 节，各算例的明确设置优先。
+周期边界的一对采样点由同一时刻的左右端点组成，论文仅列 $N_{\mathrm{bc}}$
+时保留其原有计数口径。L-BFGS 轮数按各自记录列出，论文未说明每次调用的内部迭代上限。
+
+\end{document}
