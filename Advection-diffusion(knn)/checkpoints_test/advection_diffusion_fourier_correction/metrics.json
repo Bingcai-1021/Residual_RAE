@@ -1,0 +1,22 @@
+{
+  "epoch": 49600,
+  "nt": 32,
+  "nx": 40,
+  "ridge": 1e-09,
+  "original_grid": {
+    "points": 100701,
+    "baseline": 0.00034757450131152145,
+    "corrected": 1.8536066515673337e-05,
+    "reduction_percent": 94.66702348827944,
+    "max_abs_before": 0.003030567106263384,
+    "max_abs_after": 0.0016940748404332812
+  },
+  "midpoint_grid": {
+    "points": 32768,
+    "baseline": 0.0003462283443188587,
+    "corrected": 1.0919202190136377e-05,
+    "reduction_percent": 96.84624255370602,
+    "max_abs_before": 0.0016307836819195905,
+    "max_abs_after": 0.0003688057134577146
+  }
+}
