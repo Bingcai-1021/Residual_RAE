@@ -1,0 +1,38 @@
+{
+  "characteristic": {
+    "seed": 1234,
+    "parameters": 99329,
+    "sigma_x": 2.0,
+    "initial": "04a69a02958fb782a1b7f3bd99db5af286d69507c0170ceebd13cdfd3f4c7510",
+    "time_freq": "43a963101a335ab24f165712aacc21e506fa22dae4c3aa679a6e264c2e9f274c",
+    "batches": [
+      "97298727fa7f1cb7d72ee2429696f7526eb275374e2b95ccd18d5cbca7df43b0",
+      "de08a62ba82a12d201b574e35019a30f28781d5d18bb35d9fda6b73aaf7faf6c",
+      "2481a60cb926249428b4d8b91936d00e559169e23fbfa91f1905c61d58922e75",
+      "6349524369eca630cc194f90e770971a3d427e7ac6308de2ccba5e1599faac61",
+      "f1f0b17ea0d719c6d1b041df54b62195e4629644cfad2a84cb6623d22f2bff4f"
+    ],
+    "test_grid": "6c91addf344713e297775ca303b727a949e18d90e9ff6c8d40d6746b060dedf1",
+    "best_loss_checkpoint_l2": 0.04269036684426453,
+    "best_epoch": 500,
+    "epoch_500_l2": 0.04269036684426453
+  },
+  "decay": {
+    "seed": 1234,
+    "parameters": 99329,
+    "initial": "04a69a02958fb782a1b7f3bd99db5af286d69507c0170ceebd13cdfd3f4c7510",
+    "time_freq": "43a963101a335ab24f165712aacc21e506fa22dae4c3aa679a6e264c2e9f274c",
+    "batches": [
+      "97298727fa7f1cb7d72ee2429696f7526eb275374e2b95ccd18d5cbca7df43b0",
+      "de08a62ba82a12d201b574e35019a30f28781d5d18bb35d9fda6b73aaf7faf6c",
+      "2481a60cb926249428b4d8b91936d00e559169e23fbfa91f1905c61d58922e75",
+      "6349524369eca630cc194f90e770971a3d427e7ac6308de2ccba5e1599faac61",
+      "f1f0b17ea0d719c6d1b041df54b62195e4629644cfad2a84cb6623d22f2bff4f"
+    ],
+    "best_epoch": 500,
+    "best_loss_checkpoint_l2": 0.05532342056784806,
+    "epoch_500_l2": 0.05532342056784806,
+    "test_grid": "6c91addf344713e297775ca303b727a949e18d90e9ff6c8d40d6746b060dedf1"
+  },
+  "max_feature_residual": 2.3592239273284576e-16
+}
